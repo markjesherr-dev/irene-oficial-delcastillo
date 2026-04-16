@@ -64,7 +64,7 @@ export function BotConfigView() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-serif text-2xl font-semibold tracking-tight">Configuración del Bot</h1>
-          <p className="text-muted-foreground">Personaliza los mensajes y reglas de Valeria</p>
+          <p className="text-muted-foreground">Personaliza los mensajes y reglas de Irene</p>
         </div>
         <Button onClick={handleSave} disabled={isSaving} className="min-w-[140px]">
           {isSaving ? (
@@ -96,7 +96,7 @@ export function BotConfigView() {
                 <CardTitle className="text-lg">Mensaje de Bienvenida</CardTitle>
               </div>
               <CardDescription>
-                El mensaje inicial que Valeria envía a los usuarios cuando inician una conversación
+                El mensaje inicial que Irene envía a los usuarios cuando inician una conversación
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -125,7 +125,7 @@ export function BotConfigView() {
               <CardTitle className="text-lg">Datos del Negocio</CardTitle>
             </div>
             <CardDescription>
-              Información general que Valeria utilizará para responder consultas
+              Información general que Irene utilizará para responder consultas
             </CardDescription>
           </CardHeader>
           <CardContent className="flex-1">

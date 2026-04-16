@@ -12,19 +12,17 @@ export async function getServices() {
     id: s.id_servicio.toString(),
     nombre: s.nombre,
     precioRegular: Number(s.precio_regular),
-    precioOferta: s.precio_oferta ? Number(s.precio_oferta) : null,
     duracion: s.duracion_minutos,
     descripcion: s.descripcion || ""
   }));
 }
 
 // Create a new service
-export async function createService(data: { nombre: string, precioRegular: number, precioOferta: number | null, duracion: number, descripcion: string }) {
+export async function createService(data: { nombre: string, precioRegular: number, duracion: number, descripcion: string }) {
   await db.catalogo_servicios.create({
     data: {
       nombre: data.nombre,
       precio_regular: data.precioRegular,
-      precio_oferta: data.precioOferta,
       duracion_minutos: data.duracion,
       descripcion: data.descripcion
     }
@@ -32,7 +30,7 @@ export async function createService(data: { nombre: string, precioRegular: numbe
 }
 
 // Update an existing service
-export async function updateService(id: string, data: { nombre: string, precioRegular: number, precioOferta: number | null, duracion: number, descripcion: string }) {
+export async function updateService(id: string, data: { nombre: string, precioRegular: number, duracion: number, descripcion: string }) {
   const numericId = parseInt(id.replace(/\D/g, '')) || Number(id);
   
   await db.catalogo_servicios.update({
@@ -40,7 +38,6 @@ export async function updateService(id: string, data: { nombre: string, precioRe
     data: {
       nombre: data.nombre,
       precio_regular: data.precioRegular,
-      precio_oferta: data.precioOferta,
       duracion_minutos: data.duracion,
       descripcion: data.descripcion
     }

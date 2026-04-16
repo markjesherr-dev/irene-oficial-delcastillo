@@ -8,6 +8,7 @@ export async function getAppointments(status?: string) {
     include: {
       clientes: true,
       catalogo_servicios: true,
+      podologos: true,
     },
     orderBy: { fecha_hora_inicio: 'asc' }
   });
@@ -51,7 +52,8 @@ export async function getAppointments(status?: string) {
       fechaRegistro: registro.fecha,
       horaRegistro: registro.hora,
       estado: a.estado_cita || "ESPERANDO_PAGO",
-      precio: a.catalogo_servicios?.precio_regular ? Number(a.catalogo_servicios.precio_regular) : 0
+      precio: a.catalogo_servicios?.precio_regular ? Number(a.catalogo_servicios.precio_regular) : 0,
+      podologoNombre: a.podologos?.nombre || "Sin asignar"
     };
   });
 }

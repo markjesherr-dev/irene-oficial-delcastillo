@@ -31,9 +31,9 @@ export function DashboardHeader({ onLogout }: DashboardHeaderProps) {
       {/* Logo / Title */}
       <div className="hidden md:flex items-center gap-2">
         <span className="font-serif text-sm font-semibold text-foreground">
-          Valeria - Asistente Virtual
+          Irene - Asistente Virtual
         </span>
-        <span className="text-xs text-muted-foreground">(Sthetik)</span>
+        <span className="text-xs text-muted-foreground">(Podología)</span>
       </div>
 
       {/* Search */}
@@ -89,7 +89,7 @@ export function DashboardHeader({ onLogout }: DashboardHeaderProps) {
               <div className="flex flex-col space-y-1">
                 <p className="text-sm font-medium leading-none">Administrador</p>
                 <p className="text-xs leading-none text-muted-foreground">
-                  admin@sthetik.com
+                  admin@podologia.com
                 </p>
               </div>
             </DropdownMenuLabel>

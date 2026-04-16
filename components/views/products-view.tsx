@@ -13,6 +13,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -39,6 +49,7 @@ export function ProductsView() {
     precioOferta: "",
     descripcion: ""
   })
+  const [itemToDelete, setItemToDelete] = useState<string | null>(null)
 
   const loadProducts = async () => {
     setIsLoading(true)
@@ -104,14 +115,12 @@ export function ProductsView() {
   }
 
   const handleDelete = async (id: string) => {
-    if (confirm("¿Estás seguro de que quieres eliminar este producto?")) {
-      try {
-        await deleteProduct(id)
-        await loadProducts()
-      } catch (error) {
-        console.error("Failed to delete product:", error)
-        alert("Error al eliminar el producto")
-      }
+    try {
+      await deleteProduct(id)
+      await loadProducts()
+    } catch (error) {
+      console.error("Failed to delete product:", error)
+      alert("Error al eliminar el producto")
     }
   }
 
@@ -124,7 +133,7 @@ export function ProductsView() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-serif text-2xl font-semibold tracking-tight">Productos</h1>
-          <p className="text-muted-foreground">Gestiona los productos del spa</p>
+          <p className="text-muted-foreground">Gestiona los productos podológicos</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
@@ -266,7 +275,7 @@ export function ProductsView() {
                             variant="ghost" 
                             size="icon" 
                             className="h-8 w-8 text-destructive hover:text-destructive"
-                            onClick={() => handleDelete(product.id)}
+                            onClick={() => setItemToDelete(product.id)}
                           >
                             <Trash2 className="h-4 w-4" />
                             <span className="sr-only">Eliminar</span>
@@ -281,6 +290,31 @@ export function ProductsView() {
           </div>
         </CardContent>
       </Card>
+
+      <AlertDialog open={!!itemToDelete} onOpenChange={(open) => !open && setItemToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Eliminar producto?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta acción no se puede deshacer. Se eliminará el producto del catálogo de la base de datos.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={() => {
+                if (itemToDelete) {
+                  handleDelete(itemToDelete)
+                  setItemToDelete(null)
+                }
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Eliminar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

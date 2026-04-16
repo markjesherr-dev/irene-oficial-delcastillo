@@ -1,8 +1,6 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {
@@ -12,12 +10,39 @@ datasource db {
 model clientes {
   telefono          String              @id @db.VarChar(20)
   nombre_completo   String?             @db.VarChar(150)
-  edad              Int?
-  asunto            String?             @db.VarChar(100)
-  fecha_registro    DateTime?           @default(now()) @db.Timestamp(6)
+  fecha_registro    DateTime?           @default(now())
   estado_chat       String?             @default("bot") @db.VarChar(20)
   cita_agenda       cita_agenda[]
   log_interacciones log_interacciones[]
+}
+
+model podologos {
+  id_podologo        Int                  @id @default(autoincrement())
+  nombre             String               @db.VarChar(50)
+  email_calendar     String               @db.VarChar(255)
+  activo             Boolean?             @default(true)
+  cita_agenda        cita_agenda[]
+  horarios_podologos horarios_podologos[]
+}
+
+model horarios_podologos {
+  id_horario  Int        @id @default(autoincrement())
+  id_podologo Int?
+  dia_semana  Int
+  hora_inicio DateTime   @db.Time(6)
+  hora_fin    DateTime   @db.Time(6)
+  podologos   podologos? @relation(fields: [id_podologo], references: [id_podologo], onDelete: Cascade)
+
+  @@unique([id_podologo, dia_semana])
+}
+
+model catalogo_servicios {
+  id_servicio      Int           @id @default(autoincrement())
+  nombre           String        @db.VarChar(150)
+  precio_regular   Decimal       @db.Decimal(10, 2)
+  duracion_minutos Int
+  descripcion      String?
+  cita_agenda      cita_agenda[]
 }
 
 model catalogo_productos {
@@ -28,27 +53,20 @@ model catalogo_productos {
   descripcion    String?
 }
 
-model catalogo_servicios {
-  id_servicio      Int           @id @default(autoincrement())
-  nombre           String        @db.VarChar(150)
-  precio_regular   Decimal       @db.Decimal(10, 2)
-  precio_oferta    Decimal?      @db.Decimal(10, 2)
-  duracion_minutos Int
-  descripcion      String?
-  cita_agenda      cita_agenda[]
-}
-
 model cita_agenda {
   id_cita            Int                 @id @default(autoincrement())
   id_google_calendar String?             @db.VarChar(255)
   id_servicio        Int?
   telefono_cliente   String?             @db.VarChar(20)
-  fecha_hora_inicio  DateTime            @db.Timestamp(6)
-  fecha_hora_fin     DateTime            @db.Timestamp(6)
+  nombre_paciente    String?             @db.VarChar(150)
+  id_podologo        Int?
+  fecha_hora_inicio  DateTime
+  fecha_hora_fin     DateTime
   estado_cita        String?             @default("ESPERANDO_PAGO") @db.VarChar(50)
-  fecha_creacion     DateTime?           @default(now()) @db.Timestamp(6)
-  catalogo_servicios catalogo_servicios? @relation(fields: [id_servicio], references: [id_servicio], onUpdate: NoAction)
-  clientes           clientes?           @relation(fields: [telefono_cliente], references: [telefono], onDelete: Cascade, onUpdate: NoAction)
+  fecha_creacion     DateTime?           @default(now())
+  clientes           clientes?           @relation(fields: [telefono_cliente], references: [telefono], onDelete: Cascade)
+  catalogo_servicios catalogo_servicios? @relation(fields: [id_servicio], references: [id_servicio], onDelete: SetNull)
+  podologos          podologos?          @relation(fields: [id_podologo], references: [id_podologo], onDelete: Restrict)
 }
 
 model configuracion_bot {
@@ -59,7 +77,7 @@ model configuracion_bot {
 model log_interacciones {
   id_log     Int       @id @default(autoincrement())
   telefono   String?   @db.VarChar(20)
-  fecha      DateTime? @default(now()) @db.Timestamp(6)
+  fecha      DateTime? @default(now())
   resumen_ia String?
-  clientes   clientes? @relation(fields: [telefono], references: [telefono], onDelete: Cascade, onUpdate: NoAction)
+  clientes   clientes? @relation(fields: [telefono], references: [telefono], onDelete: Cascade)
 }

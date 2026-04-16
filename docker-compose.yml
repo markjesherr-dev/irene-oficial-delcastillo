@@ -1,0 +1,127 @@
+version: '3.8'
+
+# Definición de la red privada interna (Aislamiento de seguridad)
+networks:
+  bot-network:
+    driver: bridge
+
+# Definición de discos persistentes (Para no perder datos si el servidor se apaga)
+volumes:
+  postgres-data:
+  redis-data:
+  n8n-data:
+  evolution-data:
+  caddy-data:
+  caddy-config:
+
+services:
+  # 0. EL PROXY INVERSO (Maneja subdominios y HTTPS)
+  caddy:
+    image: caddy:2-alpine
+    container_name: bot-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - bot-network
+
+  # 1. LA CACHÉ Y GESTOR DE COLAS
+  redis:
+    image: redis:alpine
+    container_name: bot-redis
+    restart: unless-stopped
+    networks:
+      - bot-network
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+
+  # 2. LA BASE DE DATOS PRINCIPAL
+  postgres:
+    image: postgres:15-alpine
+    container_name: bot-postgres
+    restart: unless-stopped
+    env_file: .env # Lee las contraseñas del archivo seguro
+    networks:
+      - bot-network
+    ports:                   # <-- PUERTO ABIERTO PARA LA PLATAFORMA EXTERNA
+      - "5432:5432"          
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  # 3. EL CEREBRO ORQUESTADOR (n8n)
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    container_name: bot-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678" # Abrimos el puerto para entrar a la interfaz web
+    environment:
+      # DOMINIOS ACTUALIZADOS AL PROYECTO 03
+      - N8N_HOST=n8n-03.markjesherr.com
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+      - NODE_ENV=production
+      - WEBHOOK_URL=https://n8n-03.markjesherr.com/
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_DATABASE=${POSTGRES_DB}
+      - DB_POSTGRESDB_HOST=postgres # Se conecta usando el nombre del contenedor
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_USER=${POSTGRES_USER}
+      - DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD}
+      - GENERIC_TIMEZONE=${TZ}
+      - N8N_SECURE_COOKIE=false
+    networks:
+      - bot-network
+    volumes:
+      - n8n-data:/home/node/.n8n
+    depends_on:
+      - postgres
+
+  # 4. EL PUENTE CON WHATSAPP (Evolution API)
+  evolution-api:
+    image: evoapicloud/evolution-api:v2.3.7
+    container_name: bot-evolution
+    restart: unless-stopped
+    ports:
+      - "8080:8080" # Abrimos el puerto para conectar los webhooks
+    environment:
+      # DOMINIO ACTUALIZADO AL PROYECTO 03
+      - SERVER_URL=https://evolutionapi-03.markjesherr.com
+      - AUTHENTICATION_API_KEY=${EVOLUTION_API_KEY}
+      - REDIS_ENABLED=true
+      - REDIS_URI=redis://redis:6379 # Se conecta a Redis internamente
+      - CACHE_REDIS_ENABLED=true
+      - CACHE_REDIS_URI=redis://bot-redis:6379/0
+      - CACHE_REDIS_PREFIX_KEY=evo
+      - CACHE_REDIS_SAVE_INSTANCES=true
+      - CACHE_LOCAL_ENABLED=false
+      - DATABASE_PROVIDER=postgresql
+      - DATABASE_CONNECTION_URI=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/evolution.db?schema=public
+      - CACHE_REDIS_ENABLED=false
+      - CACHE_LOCAL_ENABLED=true
+      - CONFIG_SESSION_PHONE_VERSION=2.3000.1036218428
+    networks:
+      - bot-network
+    volumes:
+      - evolution-data:/evolution/instances
+    depends_on:
+      - redis
+      - postgres
+
+  # 5. EL VISOR DE BASE DE DATOS (Panel Visual)
+  adminer:
+    image: adminer
+    container_name: bot-adminer
+    restart: unless-stopped
+    ports:
+      - "8081:8080" # Abrimos el puerto 8081 para que entres desde tu navegador
+    networks:
+      - bot-network
+    depends_on:
+      - postgres

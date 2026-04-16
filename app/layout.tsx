@@ -17,8 +17,8 @@ const playfairDisplay = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: 'Valeria - Panel de Administración | Sthetik del Castillo',
-  description: 'Panel de administración para el asistente virtual con IA de Sthetik del Castillo Spa',
+  title: 'Irene - Panel de Administración | Podología del Castillo',
+  description: 'Panel de administración para el asistente virtual con IA de Podología del Castillo',
   generator: 'v0.app',
   icons: {
     icon: [

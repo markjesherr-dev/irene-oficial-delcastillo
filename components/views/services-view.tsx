@@ -13,6 +13,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -23,7 +33,7 @@ export interface Service {
   id: string
   nombre: string
   precioRegular: number
-  precioOferta: number | null
+
   duracion: number
   descripcion: string
 }
@@ -37,10 +47,11 @@ export function ServicesView() {
   const [formData, setFormData] = useState({
     nombre: "",
     precioRegular: "",
-    precioOferta: "",
+
     duracion: "",
     descripcion: ""
   })
+  const [itemToDelete, setItemToDelete] = useState<string | null>(null)
 
   const loadServices = async () => {
     setIsLoading(true)
@@ -64,7 +75,7 @@ export function ServicesView() {
       setFormData({
         nombre: service.nombre,
         precioRegular: service.precioRegular.toString(),
-        precioOferta: service.precioOferta?.toString() || "",
+
         duracion: service.duracion.toString(),
         descripcion: service.descripcion
       })
@@ -73,7 +84,7 @@ export function ServicesView() {
       setFormData({
         nombre: "",
         precioRegular: "",
-        precioOferta: "",
+
         duracion: "",
         descripcion: ""
       })
@@ -87,7 +98,7 @@ export function ServicesView() {
       const data = {
         nombre: formData.nombre,
         precioRegular: parseFloat(formData.precioRegular),
-        precioOferta: formData.precioOferta ? parseFloat(formData.precioOferta) : null,
+
         duracion: parseInt(formData.duracion),
         descripcion: formData.descripcion
       }
@@ -109,14 +120,12 @@ export function ServicesView() {
   }
 
   const handleDelete = async (id: string) => {
-    if (confirm("¿Estás seguro de que quieres eliminar este servicio?")) {
-      try {
-        await deleteService(id)
-        await loadServices()
-      } catch (error) {
-        console.error("Failed to delete service:", error)
-        alert("Error al eliminar el servicio")
-      }
+    try {
+      await deleteService(id)
+      await loadServices()
+    } catch (error) {
+      console.error("Failed to delete service:", error)
+      alert("Error al eliminar el servicio")
     }
   }
 
@@ -129,7 +138,7 @@ export function ServicesView() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-serif text-2xl font-semibold tracking-tight">Servicios</h1>
-          <p className="text-muted-foreground">Gestiona los servicios del spa</p>
+          <p className="text-muted-foreground">Gestiona los servicios podológicos</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
@@ -159,7 +168,7 @@ export function ServicesView() {
                   placeholder="Nombre del servicio"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-4">
                 <div className="grid gap-2">
                   <Label htmlFor="precioRegular">Precio Regular (PEN)</Label>
                   <Input
@@ -170,16 +179,7 @@ export function ServicesView() {
                     placeholder="0.00"
                   />
                 </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="precioOferta">Precio Oferta (PEN)</Label>
-                  <Input
-                    id="precioOferta"
-                    type="number"
-                    value={formData.precioOferta}
-                    onChange={(e) => setFormData({...formData, precioOferta: e.target.value})}
-                    placeholder="Opcional"
-                  />
-                </div>
+
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="duracion">Duración (minutos)</Label>
@@ -229,7 +229,7 @@ export function ServicesView() {
                   <TableHead className="w-[80px]">ID</TableHead>
                   <TableHead>Nombre</TableHead>
                   <TableHead className="text-right">Precio Regular</TableHead>
-                  <TableHead className="text-right">Precio Oferta</TableHead>
+
                   <TableHead className="text-right">Duración</TableHead>
                   <TableHead className="hidden md:table-cell">Descripción</TableHead>
                   <TableHead className="text-right">Acciones</TableHead>
@@ -258,12 +258,7 @@ export function ServicesView() {
                       <TableCell className="text-right">
                         {formatPrice(service.precioRegular)}
                       </TableCell>
-                      <TableCell className="text-right">
-                        {service.precioOferta 
-                          ? <span className="text-success">{formatPrice(service.precioOferta)}</span>
-                          : <span className="text-muted-foreground">-</span>
-                        }
-                      </TableCell>
+
                       <TableCell className="text-right">{service.duracion} min</TableCell>
                       <TableCell className="hidden md:table-cell max-w-[200px] truncate text-muted-foreground">
                         {service.descripcion}
@@ -283,7 +278,7 @@ export function ServicesView() {
                             variant="ghost" 
                             size="icon" 
                             className="h-8 w-8 text-destructive hover:text-destructive"
-                            onClick={() => handleDelete(service.id)}
+                            onClick={() => setItemToDelete(service.id)}
                           >
                             <Trash2 className="h-4 w-4" />
                             <span className="sr-only">Eliminar</span>
@@ -298,6 +293,31 @@ export function ServicesView() {
           </div>
         </CardContent>
       </Card>
+
+      <AlertDialog open={!!itemToDelete} onOpenChange={(open) => !open && setItemToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Eliminar servicio?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta acción no se puede deshacer. Se eliminará el servicio de la base de datos.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={() => {
+                if (itemToDelete) {
+                  handleDelete(itemToDelete)
+                  setItemToDelete(null)
+                }
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Eliminar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

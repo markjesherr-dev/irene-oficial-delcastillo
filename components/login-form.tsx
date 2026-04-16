@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Sparkles } from "lucide-react"
+import { Footprints } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -21,10 +21,10 @@ export function LoginForm({ onLogin }: LoginFormProps) {
     e.preventDefault()
     setError("")
 
-    const isValidSthetik = username === "Sthetik" && password === "Sthetik2026"
+    const isValidIrene = username === "Irene" && password === "Irene2026"
     const isValidSystem = username === "system" && password === "system2026"
 
-    if (isValidSthetik || isValidSystem) {
+    if (isValidIrene || isValidSystem) {
       setIsLoading(true)
       setTimeout(() => {
         setIsLoading(false)
@@ -40,10 +40,10 @@ export function LoginForm({ onLogin }: LoginFormProps) {
       <Card className="mx-auto w-full max-w-sm border-border/50 shadow-xl">
         <CardHeader className="space-y-3 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary">
-            <Sparkles className="h-6 w-6 text-primary-foreground" />
+            <Footprints className="h-6 w-6 text-primary-foreground" />
           </div>
           <CardTitle className="font-serif text-2xl font-semibold tracking-tight">
-            Sthetik del Castillo
+            Podología del Castillo
           </CardTitle>
           <CardDescription className="text-muted-foreground">
             Panel de Administración - Asistente Virtual
@@ -93,7 +93,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
         </CardContent>
       </Card>
       <p className="mt-6 text-center text-xs text-muted-foreground">
-        Valeria - Asistente Virtual con IA
+        Irene - Asistente Virtual con IA
       </p>
     </div>
   )

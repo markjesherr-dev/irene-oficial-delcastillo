@@ -11,8 +11,11 @@ import { ProductsView } from "@/components/views/products-view"
 import { AppointmentsView } from "@/components/views/appointments-view"
 import { ConfirmedAppointmentsView } from "@/components/views/confirmed-appointments-view"
 import { BotConfigView } from "@/components/views/bot-config-view"
+import { PodologosView } from "@/components/views/podologos-view"
+import { HorariosView } from "@/components/views/horarios-view"
+import { ClientesView } from "@/components/views/clientes-view"
 
-type ViewType = "dashboard" | "servicios" | "productos" | "citas" | "citas-confirmadas" | "configuracion"
+type ViewType = "dashboard" | "servicios" | "productos" | "citas" | "citas-confirmadas" | "configuracion" | "podologos" | "horarios" | "clientes"
 
 export default function Home() {
   const [isLoggedIn, setIsLoggedIn] = useState(false)
@@ -34,6 +37,9 @@ export default function Home() {
           {currentView === "citas" && <AppointmentsView />}
           {currentView === "citas-confirmadas" && <ConfirmedAppointmentsView />}
           {currentView === "configuracion" && <BotConfigView />}
+          {currentView === "podologos" && <PodologosView />}
+          {currentView === "horarios" && <HorariosView />}
+          {currentView === "clientes" && <ClientesView />}
         </main>
       </SidebarInset>
     </SidebarProvider>

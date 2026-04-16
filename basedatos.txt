@@ -1,0 +1,212 @@
+-- Adminer 5.4.2 PostgreSQL 15.17 dump
+
+DROP FUNCTION IF EXISTS "increment_workflow_version";;
+CREATE FUNCTION "increment_workflow_version" () RETURNS trigger LANGUAGE plpgsql AS '
+			BEGIN
+				IF NEW."versionCounter" IS NOT DISTINCT FROM OLD."versionCounter" THEN
+					NEW."versionCounter" = OLD."versionCounter" + 1;
+				END IF;
+				RETURN NEW;
+			END;
+			';
+
+DROP FUNCTION IF EXISTS "uuid_generate_v1";;
+CREATE FUNCTION "uuid_generate_v1" () RETURNS uuid LANGUAGE c AS 'uuid_generate_v1';
+
+DROP FUNCTION IF EXISTS "uuid_generate_v1mc";;
+CREATE FUNCTION "uuid_generate_v1mc" () RETURNS uuid LANGUAGE c AS 'uuid_generate_v1mc';
+
+DROP FUNCTION IF EXISTS "uuid_generate_v3";;
+CREATE FUNCTION "uuid_generate_v3" (IN "namespace" uuid, IN "name" text) RETURNS uuid LANGUAGE c AS 'uuid_generate_v3';
+
+DROP FUNCTION IF EXISTS "uuid_generate_v4";;
+CREATE FUNCTION "uuid_generate_v4" () RETURNS uuid LANGUAGE c AS 'uuid_generate_v4';
+
+DROP FUNCTION IF EXISTS "uuid_generate_v5";;
+CREATE FUNCTION "uuid_generate_v5" (IN "namespace" uuid, IN "name" text) RETURNS uuid LANGUAGE c AS 'uuid_generate_v5';
+
+DROP FUNCTION IF EXISTS "uuid_nil";;
+CREATE FUNCTION "uuid_nil" () RETURNS uuid LANGUAGE c AS 'uuid_nil';
+
+DROP FUNCTION IF EXISTS "uuid_ns_dns";;
+CREATE FUNCTION "uuid_ns_dns" () RETURNS uuid LANGUAGE c AS 'uuid_ns_dns';
+
+DROP FUNCTION IF EXISTS "uuid_ns_oid";;
+CREATE FUNCTION "uuid_ns_oid" () RETURNS uuid LANGUAGE c AS 'uuid_ns_oid';
+
+DROP FUNCTION IF EXISTS "uuid_ns_url";;
+CREATE FUNCTION "uuid_ns_url" () RETURNS uuid LANGUAGE c AS 'uuid_ns_url';
+
+DROP FUNCTION IF EXISTS "uuid_ns_x500";;
+CREATE FUNCTION "uuid_ns_x500" () RETURNS uuid LANGUAGE c AS 'uuid_ns_x500';
+
+DROP TABLE IF EXISTS "catalogo_productos";
+DROP SEQUENCE IF EXISTS "public".catalogo_productos_id_producto_seq;
+CREATE SEQUENCE "public".catalogo_productos_id_producto_seq INCREMENT 1 MINVALUE 1 MAXVALUE 2147483647 CACHE 1;
+
+CREATE TABLE "public"."catalogo_productos" (
+    "id_producto" integer DEFAULT nextval('catalogo_productos_id_producto_seq') NOT NULL,
+    "nombre" character varying(150) NOT NULL,
+    "precio_regular" numeric(10,2) NOT NULL,
+    "precio_oferta" numeric(10,2),
+    "descripcion" text,
+    CONSTRAINT "catalogo_productos_pkey" PRIMARY KEY ("id_producto")
+)
+WITH (oids = false);
+
+INSERT INTO "catalogo_productos" ("id_producto", "nombre", "precio_regular", "precio_oferta", "descripcion") VALUES
+(1,	'Crema Antimicótica Especializada 50g',	45.00,	40.00,	'Crema tópica para continuar el tratamiento de hongos en casa.'),
+(2,	'Loción Ablandadora de Callosidades',	35.00,	NULL,	'Ideal para aplicar antes del baño y reducir durezas.'),
+(3,	'Talco Podológico Refrescante',	25.00,	NULL,	'Controla la sudoración y el mal olor, con efecto antibacterial.');
+
+DROP TABLE IF EXISTS "catalogo_servicios";
+DROP SEQUENCE IF EXISTS "public".catalogo_servicios_id_servicio_seq;
+CREATE SEQUENCE "public".catalogo_servicios_id_servicio_seq INCREMENT 1 MINVALUE 1 MAXVALUE 2147483647 CACHE 1;
+
+CREATE TABLE "public"."catalogo_servicios" (
+    "id_servicio" integer DEFAULT nextval('catalogo_servicios_id_servicio_seq') NOT NULL,
+    "nombre" character varying(150) NOT NULL,
+    "precio_regular" numeric(10,2) NOT NULL,
+    "duracion_minutos" integer NOT NULL,
+    "descripcion" text,
+    CONSTRAINT "catalogo_servicios_pkey" PRIMARY KEY ("id_servicio")
+)
+WITH (oids = false);
+
+INSERT INTO "catalogo_servicios" ("id_servicio", "nombre", "precio_regular", "duracion_minutos", "descripcion") VALUES
+(1,	'Tratamiento de Hongos (1era Sesión + Limpieza)',	50.00,	45,	'Limpieza profunda inicial para comenzar el tratamiento de onicomicosis. La uña puede quedar amarilla temporalmente por el medicamento.'),
+(2,	'Tratamiento de Hongos (Sesión de Seguimiento)',	30.00,	30,	'Aplicación de medicamento para la continuación del tratamiento de hongos.'),
+(3,	'Extracción de Uñero (Onicocriptosis)',	60.00,	45,	'Extracción segura de uñero para aliviar el dolor, permitiendo trabajar con normalidad al día siguiente.'),
+(4,	'Retiro de Uñas Acrílicas',	30.00,	30,	'Retiro cuidadoso de uñas acrílicas para poder proceder con tratamientos podológicos.'),
+(5,	'Profilaxis Podológica (Limpieza General)',	50.00,	45,	'Corte clínico de uñas, limpieza de surcos, retiro de callosidades e hidratación.');
+
+DROP TABLE IF EXISTS "cita_agenda";
+DROP SEQUENCE IF EXISTS "public".cita_agenda_id_cita_seq;
+CREATE SEQUENCE "public".cita_agenda_id_cita_seq INCREMENT 1 MINVALUE 1 MAXVALUE 2147483647 CACHE 1;
+
+CREATE TABLE "public"."cita_agenda" (
+    "id_cita" integer DEFAULT nextval('cita_agenda_id_cita_seq') NOT NULL,
+    "id_google_calendar" character varying(255),
+    "id_servicio" integer,
+    "telefono_cliente" character varying(20),
+    "nombre_paciente" character varying(150),
+    "id_podologo" integer,
+    "fecha_hora_inicio" timestamp NOT NULL,
+    "fecha_hora_fin" timestamp NOT NULL,
+    "estado_cita" character varying(50) DEFAULT 'ESPERANDO_PAGO',
+    "fecha_creacion" timestamp DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "cita_agenda_pkey" PRIMARY KEY ("id_cita")
+)
+WITH (oids = false);
+
+INSERT INTO "cita_agenda" ("id_cita", "id_google_calendar", "id_servicio", "telefono_cliente", "nombre_paciente", "id_podologo", "fecha_hora_inicio", "fecha_hora_fin", "estado_cita", "fecha_creacion") VALUES
+(1,	'event_id_123',	1,	'51999000001',	'Alexia Oliva',	1,	'2026-02-09 17:00:00',	'2026-02-09 17:45:00',	'REALIZADA',	'2026-04-16 04:13:25.613371'),
+(3,	NULL,	1,	'51980459608',	'Marl',	1,	'2026-04-16 17:00:00',	'2026-04-16 17:45:00',	'ESPERANDO_PAGO',	'2026-04-16 04:40:53.694818'),
+(4,	'hsv487ddo1u3g6kth9nnmvomc0',	3,	'51980459608',	'Marl',	2,	'2026-04-17 18:00:00',	'2026-04-17 18:45:00',	'ESPERANDO_PAGO',	'2026-04-16 05:23:25.89977'),
+(5,	'033787ktoqge5qcn1q32ta90rk',	5,	'51980459608',	'Marl',	1,	'2026-04-16 17:00:00',	'2026-04-16 17:45:00',	'ESPERANDO_PAGO',	'2026-04-16 05:38:51.919749');
+
+DROP TABLE IF EXISTS "clientes";
+CREATE TABLE "public"."clientes" (
+    "telefono" character varying(20) NOT NULL,
+    "nombre_completo" character varying(150),
+    "fecha_registro" timestamp DEFAULT CURRENT_TIMESTAMP,
+    "estado_chat" character varying(20) DEFAULT 'bot',
+    CONSTRAINT "clientes_pkey" PRIMARY KEY ("telefono")
+)
+WITH (oids = false);
+
+INSERT INTO "clientes" ("telefono", "nombre_completo", "fecha_registro", "estado_chat") VALUES
+('51999000001',	'Milagros Acosta',	'2026-04-16 04:13:25.611157',	'bot'),
+('51999000002',	'Maribel Puma',	'2026-04-16 04:13:25.611157',	'bot'),
+('51999000003',	'Yulisa Marca Llana (Julyssa)',	'2026-04-16 04:13:25.611157',	'bot'),
+('51999000004',	'Graciela Salvador',	'2026-04-16 04:13:25.611157',	'bot'),
+('51999000005',	'Luz Puchuri',	'2026-04-16 04:13:25.611157',	'bot'),
+('51999000006',	'Lizeth Chuecas',	'2026-04-16 04:13:25.611157',	'bot'),
+('51980459608',	NULL,	'2026-04-16 04:30:33.583506',	'bot');
+
+DROP TABLE IF EXISTS "configuracion_bot";
+CREATE TABLE "public"."configuracion_bot" (
+    "clave_regla" character varying(100) NOT NULL,
+    "texto_valor" text NOT NULL,
+    CONSTRAINT "configuracion_bot_pkey" PRIMARY KEY ("clave_regla")
+)
+WITH (oids = false);
+
+INSERT INTO "configuracion_bot" ("clave_regla", "texto_valor") VALUES
+('horario_atencion',	'Lunes a Domingo de 9:00 AM a 7:00 PM.'),
+('metodos_pago',	'Efectivo en el local o transferencia (Yape, Plin, BCP, BBVA).'),
+('direccion_local',	'Av. Túpac Amaru (referencia enviada por Maps).'),
+('regla_reagendamiento',	'El cliente debe avisar con al menos 1 hora de anticipación si no puede asistir.');
+
+DROP TABLE IF EXISTS "horarios_podologos";
+DROP SEQUENCE IF EXISTS "public".horarios_podologos_id_horario_seq;
+CREATE SEQUENCE "public".horarios_podologos_id_horario_seq INCREMENT 1 MINVALUE 1 MAXVALUE 2147483647 CACHE 1;
+
+CREATE TABLE "public"."horarios_podologos" (
+    "id_horario" integer DEFAULT nextval('horarios_podologos_id_horario_seq') NOT NULL,
+    "id_podologo" integer,
+    "dia_semana" integer NOT NULL,
+    "hora_inicio" time without time zone NOT NULL,
+    "hora_fin" time without time zone NOT NULL,
+    CONSTRAINT "horarios_podologos_pkey" PRIMARY KEY ("id_horario"),
+    CONSTRAINT "horarios_podologos_dia_semana_check" CHECK ((((dia_semana >= 1) AND (dia_semana <= 7))))
+)
+WITH (oids = false);
+
+CREATE UNIQUE INDEX horarios_podologos_id_podologo_dia_semana_key ON public.horarios_podologos USING btree (id_podologo, dia_semana);
+
+INSERT INTO "horarios_podologos" ("id_horario", "id_podologo", "dia_semana", "hora_inicio", "hora_fin") VALUES
+(1,	1,	1,	'09:00:00',	'19:00:00'),
+(2,	1,	2,	'09:00:00',	'19:00:00'),
+(3,	1,	3,	'09:00:00',	'19:00:00'),
+(4,	1,	4,	'09:00:00',	'19:00:00'),
+(5,	1,	5,	'09:00:00',	'19:00:00'),
+(6,	2,	2,	'10:00:00',	'18:00:00'),
+(7,	2,	3,	'10:00:00',	'18:00:00'),
+(8,	2,	4,	'10:00:00',	'18:00:00'),
+(9,	2,	5,	'10:00:00',	'18:00:00'),
+(10,	2,	6,	'10:00:00',	'18:00:00'),
+(11,	3,	6,	'09:00:00',	'17:00:00'),
+(12,	3,	7,	'09:00:00',	'17:00:00');
+
+DROP TABLE IF EXISTS "log_interacciones";
+DROP SEQUENCE IF EXISTS "public".log_interacciones_id_log_seq;
+CREATE SEQUENCE "public".log_interacciones_id_log_seq INCREMENT 1 MINVALUE 1 MAXVALUE 2147483647 CACHE 1;
+
+CREATE TABLE "public"."log_interacciones" (
+    "id_log" integer DEFAULT nextval('log_interacciones_id_log_seq') NOT NULL,
+    "telefono" character varying(20),
+    "fecha" timestamp DEFAULT CURRENT_TIMESTAMP,
+    "resumen_ia" text,
+    CONSTRAINT "log_interacciones_pkey" PRIMARY KEY ("id_log")
+)
+WITH (oids = false);
+
+
+DROP TABLE IF EXISTS "podologos";
+DROP SEQUENCE IF EXISTS "public".podologos_id_podologo_seq;
+CREATE SEQUENCE "public".podologos_id_podologo_seq INCREMENT 1 MINVALUE 1 MAXVALUE 2147483647 CACHE 1;
+
+CREATE TABLE "public"."podologos" (
+    "id_podologo" integer DEFAULT nextval('podologos_id_podologo_seq') NOT NULL,
+    "nombre" character varying(50) NOT NULL,
+    "email_calendar" character varying(255) NOT NULL,
+    "activo" boolean DEFAULT true,
+    CONSTRAINT "podologos_pkey" PRIMARY KEY ("id_podologo")
+)
+WITH (oids = false);
+
+INSERT INTO "podologos" ("id_podologo", "nombre", "email_calendar", "activo") VALUES
+(1,	'Esther',	'c_7cf44213349bc087ba4c2fda5e674c71520b89eacfd507c03fdf13065f671003@group.calendar.google.com',	'1'),
+(2,	'Junior',	'c_94501a2f95c938364bcd68bb1f92694d10b8e3e8f554c3e4f756e5f3ece0e26b@group.calendar.google.com',	'1'),
+(3,	'Mirelli',	'c_1b30d0bb723055a70dbc0ecd154fdfa39cdbf360dcff9ed0cc911e3dc82d495a@group.calendar.google.com',	'1');
+
+ALTER TABLE ONLY "public"."cita_agenda" ADD CONSTRAINT "cita_agenda_id_podologo_fkey" FOREIGN KEY (id_podologo) REFERENCES podologos(id_podologo) ON DELETE RESTRICT;
+ALTER TABLE ONLY "public"."cita_agenda" ADD CONSTRAINT "cita_agenda_id_servicio_fkey" FOREIGN KEY (id_servicio) REFERENCES catalogo_servicios(id_servicio) ON DELETE SET NULL;
+ALTER TABLE ONLY "public"."cita_agenda" ADD CONSTRAINT "cita_agenda_telefono_cliente_fkey" FOREIGN KEY (telefono_cliente) REFERENCES clientes(telefono) ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."horarios_podologos" ADD CONSTRAINT "horarios_podologos_id_podologo_fkey" FOREIGN KEY (id_podologo) REFERENCES podologos(id_podologo) ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."log_interacciones" ADD CONSTRAINT "log_interacciones_telefono_fkey" FOREIGN KEY (telefono) REFERENCES clientes(telefono) ON DELETE CASCADE;
+
+-- 2026-04-16 12:05:03 UTC

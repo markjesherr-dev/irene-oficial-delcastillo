@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Calendar, CheckCircle2, Clock, Phone, User, Wand2, Loader2, Trash2 } from "lucide-react"
+import { Calendar, CheckCircle2, Clock, Footprints, Phone, User, Wand2, Loader2, Trash2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -124,6 +124,11 @@ export function AppointmentsView() {
                       <span className="font-semibold">{appointment.servicio}</span>
                     </div>
                     <span className="text-sm font-bold text-primary">{formatPrice(appointment.precio)}</span>
+                  </div>
+
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Footprints className="h-4 w-4 text-primary/70" />
+                    <span>Podólogo: <span className="font-medium text-foreground">{appointment.podologoNombre}</span></span>
                   </div>
                   
                   <div className="grid gap-2 pt-1">

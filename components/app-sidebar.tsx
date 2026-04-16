@@ -1,6 +1,6 @@
 "use client"
 
-import { Calendar, CheckCircle2, ChevronDown, Database, Home, Package, Settings, Sparkles, Wand2 } from "lucide-react"
+import { Calendar, CheckCircle2, ChevronDown, Clock, Database, Footprints, Home, Package, Settings, Users, UserCog, Wand2 } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -21,7 +21,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
 
-type ViewType = "dashboard" | "servicios" | "productos" | "citas" | "citas-confirmadas" | "configuracion"
+type ViewType = "dashboard" | "servicios" | "productos" | "citas" | "citas-confirmadas" | "configuracion" | "podologos" | "horarios" | "clientes"
 
 interface AppSidebarProps {
   currentView: ViewType
@@ -36,11 +36,11 @@ export function AppSidebar({ currentView, onViewChange }: AppSidebarProps) {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent">
               <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                <Sparkles className="size-4" />
+                <Footprints className="size-4" />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-serif font-semibold">Valeria</span>
-                <span className="truncate text-xs text-sidebar-foreground/70">Sthetik del Castillo</span>
+                <span className="truncate font-serif font-semibold">Irene</span>
+                <span className="truncate text-xs text-sidebar-foreground/70">Podología del Castillo</span>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -97,6 +97,53 @@ export function AppSidebar({ currentView, onViewChange }: AppSidebarProps) {
                   </CollapsibleContent>
                 </SidebarMenuItem>
               </Collapsible>
+
+              {/* Equipo */}
+              <Collapsible defaultOpen className="group/collapsible">
+                <SidebarMenuItem>
+                  <CollapsibleTrigger asChild>
+                    <SidebarMenuButton tooltip="Equipo">
+                      <UserCog className="size-4" />
+                      <span>Equipo</span>
+                      <ChevronDown className="ml-auto size-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                    </SidebarMenuButton>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <SidebarMenuSub>
+                      <SidebarMenuSubItem>
+                        <SidebarMenuSubButton
+                          isActive={currentView === "podologos"}
+                          onClick={() => onViewChange("podologos")}
+                        >
+                          <Footprints className="size-4" />
+                          <span>Podólogos</span>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                      <SidebarMenuSubItem>
+                        <SidebarMenuSubButton
+                          isActive={currentView === "horarios"}
+                          onClick={() => onViewChange("horarios")}
+                        >
+                          <Clock className="size-4" />
+                          <span>Horarios</span>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                    </SidebarMenuSub>
+                  </CollapsibleContent>
+                </SidebarMenuItem>
+              </Collapsible>
+
+              {/* Clientes */}
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  isActive={currentView === "clientes"}
+                  onClick={() => onViewChange("clientes")}
+                  tooltip="Clientes"
+                >
+                  <Users className="size-4" />
+                  <span>Clientes</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
 
               {/* Agenda */}
               <Collapsible defaultOpen className="group/collapsible">

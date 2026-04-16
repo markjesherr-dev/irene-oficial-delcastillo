@@ -159,6 +159,7 @@ export function ConfirmedAppointmentsView() {
                       <TableHead>Cliente</TableHead>
                       <TableHead className="hidden md:table-cell">Teléfono</TableHead>
                       <TableHead>Servicio</TableHead>
+                      <TableHead className="hidden md:table-cell">Podólogo</TableHead>
                       <TableHead className="hidden sm:table-cell">Fecha y hora inicio</TableHead>
                       <TableHead className="hidden sm:table-cell">Fecha y hora fin</TableHead>
                       <TableHead>Estado</TableHead>
@@ -167,7 +168,7 @@ export function ConfirmedAppointmentsView() {
                   <TableBody>
                     {filteredAppointments.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+                        <TableCell colSpan={8} className="h-24 text-center text-muted-foreground">
                           No se encontraron citas confirmadas.
                         </TableCell>
                       </TableRow>
@@ -180,6 +181,9 @@ export function ConfirmedAppointmentsView() {
                             {appointment.clienteTelefono}
                           </TableCell>
                           <TableCell className="text-sm font-medium">{appointment.servicio}</TableCell>
+                          <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
+                            {appointment.podologoNombre}
+                          </TableCell>
                           <TableCell className="hidden sm:table-cell text-sm italic">
                             {appointment.fechaInicio} {appointment.horaInicio}
                           </TableCell>
