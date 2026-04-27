@@ -42,7 +42,7 @@ export async function getAppointments(status?: string) {
     
     return {
       id: a.id_cita.toString(),
-      clienteNombre: a.clientes?.nombre_completo || "Cliente Desconocido",
+      clienteNombre: a.clientes?.nombre_completo || a.nombre_paciente || "Cliente Desconocido",
       clienteTelefono: a.telefono_cliente || "Sin teléfono",
       servicio: a.catalogo_servicios?.nombre || "Servicio no especificado",
       fechaInicio: inicio.fecha,

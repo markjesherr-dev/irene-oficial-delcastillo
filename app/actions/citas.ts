@@ -1,7 +1,7 @@
 "use server"
 
 export async function notificarN8nConfirmacion(id_cita: number) {
-  const n8nWebhookUrl = 'https://n8n.markjesherr.com/webhook/c23a0fc9-1b3d-4536-a45b-1c691a2b95d3';
+  const n8nWebhookUrl = 'https://n8n-03.markjesherr.com/webhook/c23a0fc9-1b3d-4536-a45b-1c691a2b95d3';
 
   try {
     // EL CAMBIO CLAVE: Agregamos "await" para que Next.js no mate el proceso

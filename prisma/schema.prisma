@@ -33,7 +33,7 @@ model horarios_podologos {
   hora_fin    DateTime   @db.Time(6)
   podologos   podologos? @relation(fields: [id_podologo], references: [id_podologo], onDelete: Cascade)
 
-  @@unique([id_podologo, dia_semana])
+  @@index([id_podologo, dia_semana])
 }
 
 model catalogo_servicios {

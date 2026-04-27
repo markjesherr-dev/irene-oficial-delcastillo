@@ -13,8 +13,9 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { getAppointments } from "@/app/actions/appointments"
+import { getAppointments, updateAppointmentStatus } from "@/app/actions/appointments"
 import { Button } from "@/components/ui/button"
+import { toast } from "sonner"
 
 function formatDate(dateStr: string) {
   const date = new Date(dateStr)
@@ -55,13 +56,25 @@ export function ConfirmedAppointmentsView() {
   const loadData = async () => {
     setIsLoading(true)
     try {
-      // Get all appointments except those waiting for payment
       const data = await getAppointments()
-      setAppointments(data.filter(a => a.estado !== "ESPERANDO_PAGO"))
+      // Include CONFIRMADA, COMPLETADA, and REALIZADA
+      setAppointments(data.filter(a => ["CONFIRMADA", "COMPLETADA", "REALIZADA"].includes(a.estado)))
     } catch (error) {
       console.error("Error loading confirmed appointments:", error)
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  const handleMarkCompleted = async (id: string) => {
+    try {
+      await updateAppointmentStatus(id, "COMPLETADA")
+      setAppointments(appointments.map(a => 
+        a.id === id ? { ...a, estado: "COMPLETADA" } : a
+      ))
+      toast.success("Cita marcada como Completada")
+    } catch (error) {
+      toast.error("Error al actualizar la cita")
     }
   }
 
@@ -76,7 +89,7 @@ export function ConfirmedAppointmentsView() {
   )
 
   const confirmedCount = appointments.filter(a => a.estado === "CONFIRMADA").length
-  const completedCount = appointments.filter(a => a.estado === "COMPLETADA").length
+  const completedCount = appointments.filter(a => ["COMPLETADA", "REALIZADA"].includes(a.estado)).length
 
   return (
     <div className="p-6 space-y-6">
@@ -163,6 +176,7 @@ export function ConfirmedAppointmentsView() {
                       <TableHead className="hidden sm:table-cell">Fecha y hora inicio</TableHead>
                       <TableHead className="hidden sm:table-cell">Fecha y hora fin</TableHead>
                       <TableHead>Estado</TableHead>
+                      <TableHead className="text-right">Acciones</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -191,6 +205,18 @@ export function ConfirmedAppointmentsView() {
                             {appointment.fechaFin} {appointment.horaFin}
                           </TableCell>
                           <TableCell>{getStatusBadge(appointment.estado)}</TableCell>
+                          <TableCell className="text-right">
+                            {appointment.estado === "CONFIRMADA" && (
+                              <Button 
+                                size="sm" 
+                                variant="outline" 
+                                className="bg-success/10 text-success hover:bg-success hover:text-white border-success/30 px-2 h-7"
+                                onClick={() => handleMarkCompleted(appointment.id)}
+                              >
+                                Atención finalizada
+                              </Button>
+                            )}
+                          </TableCell>
                         </TableRow>
                       ))
                     )}

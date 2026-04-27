@@ -137,9 +137,9 @@ export function HorariosView() {
       }
       await loadData()
       setIsDialogOpen(false)
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error saving horario:", error)
-      toast.error("Error al guardar. ¿Ese día ya está asignado?")
+      toast.error(error?.message || "Error al guardar el horario")
     } finally {
       setIsSaving(false)
     }
@@ -288,7 +288,6 @@ export function HorariosView() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[80px]">ID</TableHead>
                     <TableHead>Día</TableHead>
                     <TableHead>Hora Inicio</TableHead>
                     <TableHead>Hora Fin</TableHead>
@@ -298,7 +297,6 @@ export function HorariosView() {
                 <TableBody>
                   {items.map((horario) => (
                     <TableRow key={horario.id}>
-                      <TableCell className="font-mono text-xs text-muted-foreground">{horario.id}</TableCell>
                       <TableCell>
                         <Badge variant="secondary" className="px-2 py-0.5">
                           {horario.diaSemanaTexto}

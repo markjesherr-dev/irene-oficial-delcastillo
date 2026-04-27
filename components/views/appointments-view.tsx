@@ -160,7 +160,7 @@ export function AppointmentsView() {
                     onClick={() => handleConfirmPayment(appointment.id)}
                   >
                     <CheckCircle2 className="mr-2 h-4 w-4" />
-                    Confirmar Pago
+                    Confirmar pago del adelanto
                   </Button>
                   <Button 
                     variant="outline" 

@@ -21,7 +21,7 @@ function formatTime(date: Date): string {
 export async function getHorarios() {
   const horarios = await db.horarios_podologos.findMany({
     include: { podologos: true },
-    orderBy: [{ id_podologo: 'asc' }, { dia_semana: 'asc' }]
+    orderBy: [{ id_podologo: 'asc' }, { dia_semana: 'asc' }, { hora_inicio: 'asc' }]
   });
 
   return horarios.map(h => ({
@@ -42,6 +42,28 @@ export async function createHorario(data: { idPodologo: number; diaSemana: numbe
   const horaInicio = new Date(Date.UTC(1970, 0, 1, hiH, hiM, 0));
   const horaFin = new Date(Date.UTC(1970, 0, 1, hfH, hfM, 0));
 
+  // Validate: hora_inicio must be before hora_fin
+  if (horaInicio >= horaFin) {
+    throw new Error("La hora de inicio debe ser anterior a la hora de fin");
+  }
+
+  // Check for overlapping schedules on the same day for the same podologist
+  const existingSchedules = await db.horarios_podologos.findMany({
+    where: {
+      id_podologo: data.idPodologo,
+      dia_semana: data.diaSemana
+    }
+  });
+
+  for (const existing of existingSchedules) {
+    // Two ranges overlap if one starts before the other ends AND ends after the other starts
+    if (horaInicio < existing.hora_fin && horaFin > existing.hora_inicio) {
+      throw new Error(
+        `El horario se superpone con un turno existente (${formatTime(existing.hora_inicio)} - ${formatTime(existing.hora_fin)})`
+      );
+    }
+  }
+
   await db.horarios_podologos.create({
     data: {
       id_podologo: data.idPodologo,
@@ -59,6 +81,28 @@ export async function updateHorario(id: string, data: { idPodologo: number; diaS
 
   const horaInicio = new Date(Date.UTC(1970, 0, 1, hiH, hiM, 0));
   const horaFin = new Date(Date.UTC(1970, 0, 1, hfH, hfM, 0));
+
+  // Validate: hora_inicio must be before hora_fin
+  if (horaInicio >= horaFin) {
+    throw new Error("La hora de inicio debe ser anterior a la hora de fin");
+  }
+
+  // Check for overlapping schedules on the same day (excluding current record)
+  const existingSchedules = await db.horarios_podologos.findMany({
+    where: {
+      id_podologo: data.idPodologo,
+      dia_semana: data.diaSemana,
+      id_horario: { not: numericId }
+    }
+  });
+
+  for (const existing of existingSchedules) {
+    if (horaInicio < existing.hora_fin && horaFin > existing.hora_inicio) {
+      throw new Error(
+        `El horario se superpone con un turno existente (${formatTime(existing.hora_inicio)} - ${formatTime(existing.hora_fin)})`
+      );
+    }
+  }
 
   await db.horarios_podologos.update({
     where: { id_horario: numericId },
